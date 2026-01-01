@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>언어의 온도</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: "Pretendard", "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f6f7f8;
+      color: #111;
+      transition: background 1.5s ease, color 1.5s ease;
+      overflow: hidden;
+    }
+
+    .container {
+      text-align: center;
+      max-width: 900px;
+      padding: 40px;
+    }
+
+    h1 {
+      font-size: clamp(2.8rem, 6vw, 4.5rem);
+      font-weight: 800;
+      margin-bottom: 32px;
+      letter-spacing: -0.02em;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    li {
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+      padding: 14px 22px;
+      border-radius: 14px;
+      cursor: pointer;
+      background: #ffffff;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    li:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.1);
+    }
+
+    .back-button {
+      position: fixed;
+      left: 24px;
+      bottom: 24px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(6px);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.15);
+    }
+
+    .warm-mode {
+      background: linear-gradient(135deg, #ffb199, #ff6f3c);
+      color: #2a1208;
+    }
+
+    .cold-mode {
+      background: linear-gradient(135deg, #c9d6ff, #6b7fd7);
+      color: #0f1a2b;
+    }
+
+    .fade-in {
+      animation: fadeIn 1.4s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="main">
+    <h1>언어의 온도를 느껴보세요</h1>
+    <ul id="sentenceList"></ul>
+  </div>
+
+  <div class="back-button" id="backBtn">다른 문장의 언어의 온도는?</div>
+
+  <script>
+    // 따뜻한 말과 차가운 말 목록
+    const warmSentences = [
+      "괜찮아, 너는 이미 충분히 잘하고 있어.",
+      "네 마음을 이해해주고 싶어.",
+      "지금 이 순간도 너에게 의미가 있어.",
+      "천천히 가도 괜찮아, 같이 가줄게.",
+      "너의 존재만으로도 이 공간은 따뜻해."
+    ];
+
+    const coldSentences = [
+      "그건 네가 못해서 그런 거야.",
+      "시간 낭비하지 마.",
+      "굳이 거기까지 신경 쓸 필요 있어?",
+      "네가 알아서 해결해.",
+      "그건 중요하지 않아."
+    ];
+
+    const listEl = document.getElementById("sentenceList");
+    const body = document.body;
+    const backBtn = document.getElementById("backBtn");
+    const main = document.getElementById("main");
+
+    let currentSentences = [];
+
+    // 새로고침 시 한 번만 랜덤 구성
+    function generateSentences() {
+      const total = 5;
+      const warmCount = Math.floor(Math.random() * (total + 1)); // 0~5
+      const coldCount = total - warmCount;
+
+      const selectedWarm = shuffle([...warmSentences]).slice(0, warmCount);
+      const selectedCold = shuffle([...coldSentences]).slice(0, coldCount);
+
+      currentSentences = shuffle([...selectedWarm, ...selectedCold]);
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function renderSentences() {
+      listEl.innerHTML = "";
+      currentSentences.forEach(sentence => {
+        const li = document.createElement("li");
+        li.textContent = sentence;
+
+        if (warmSentences.includes(sentence)) {
+          li.dataset.type = "warm";
+        } else {
+          li.dataset.type = "cold";
+        }
+
+        li.addEventListener("click", () => handleClick(li.dataset.type));
+        listEl.appendChild(li);
+      });
+    }
+
+    function handleClick(type) {
+      if (type === "warm") {
+        body.classList.remove("cold-mode");
+        body.classList.add("warm-mode");
+        main.classList.add("fade-in");
+        backBtn.style.display = "block";
+      }
+
+      if (type === "cold") {
+        body.classList.remove("warm-mode");
+        body.classList.add("cold-mode");
+        main.classList.add("fade-in");
+        backBtn.style.display = "block";
+      }
+    }
+    
+
+    backBtn.addEventListener("click", () => {
+      body.classList.remove("warm-mode");
+      body.classList.remove("cold-mode");
+      backBtn.style.display = "none";
+    });
+
+    // 초기 실행 (새로고침 시에만)
+    generateSentences();
+    renderSentences();
+  </script>
+</body>
+</html>
